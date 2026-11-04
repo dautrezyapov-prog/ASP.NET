@@ -1,4 +1,23 @@
 services:
+  promocode-factory-db:
+    image: postgres:18.1
+    container_name: promocode-factory-db
+    environment:
+      POSTGRES_DB: promocode_factory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      # для PostgreSQL 18+ данные лежат в подкаталоге /var/lib/postgresql/<major>/docker,
+      # поэтому монтировать нужно именно /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d promocode_factory_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   promocode-factory-api:
     container_name: promocode-factory-api
     build:
@@ -10,7 +29,12 @@ services:
       - db:/app/db
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__PromocodeFactoryDb: "Data Source=/app/db/PromoCodeFactoryDb.sqlite"
+      Database__Provider: Postgres
+      ConnectionStrings__PromocodeFactoryDb: "Host=promocode-factory-db;Port=5432;Database=promocode_factory_db;Username=postgres;Password=postgres"
+    depends_on:
+      promocode-factory-db:
+        condition: service_healthy
 
 volumes:
   db:
+  postgres-data:
