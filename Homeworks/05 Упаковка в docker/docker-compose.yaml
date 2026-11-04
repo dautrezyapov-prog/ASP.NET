@@ -1,0 +1,16 @@
+services:
+  promocode-factory-api:
+    container_name: promocode-factory-api
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    ports:
+      - "8091:8080"
+    volumes:
+      - db:/app/db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PromocodeFactoryDb: "Data Source=/app/db/PromoCodeFactoryDb.sqlite"
+
+volumes:
+  db:
